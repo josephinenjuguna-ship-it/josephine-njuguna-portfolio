@@ -8,7 +8,7 @@ function Contact() {
     email: "",
     subject: "",
     message: "",
-    website: "",
+    fax_number: "",
   });
 
   const [status, setStatus] = useState("");
@@ -31,8 +31,9 @@ function Contact() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:5000/api/contact",
+        `${import.meta.env.VITE_API_URL}/contact`,
         {
+        
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -54,7 +55,7 @@ function Contact() {
         email: "",
         subject: "",
         message: "",
-        website: "",
+        fax_number: "",
       });
     } catch (error) {
       setStatus(
@@ -143,8 +144,8 @@ function Contact() {
           >
             <input
               type="text"
-              name="website"
-              value={formData.website}
+              name="fax_number"
+              value={formData.fax_number}
               onChange={handleChange}
               tabIndex="-1"
               autoComplete="off"

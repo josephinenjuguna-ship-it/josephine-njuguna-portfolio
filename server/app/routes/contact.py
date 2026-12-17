@@ -21,15 +21,15 @@ def submit_contact():
     email = data.get("email")
     subject = data.get("subject")
     message = data.get("message")
-    website = data.get("website", "")
+    fax_number = data.get("website", "")
 
-    if not isinstance(website, str):
+    if not isinstance(fax_number, str):
         return {
             "status": "error",
             "message": "Invalid form submission."
         }, 400
 
-    if website.strip():
+    if fax_number.strip():
         return {
             "status": "error",
             "message": "Invalid form submission."

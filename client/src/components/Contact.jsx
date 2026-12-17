@@ -11,6 +11,7 @@ function Contact() {
   });
 
   const [status, setStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -21,17 +22,45 @@ function Contact() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    setStatus("Your message is ready. Email submission will be connected soon.");
+    setStatus("");
+    setIsSubmitting(true);
 
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:5000/api/contact",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to send your message.");
+      }
+
+      setStatus("Your message has been sent successfully!");
+
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      setStatus(
+        error.message || "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -54,58 +83,56 @@ function Contact() {
               internships, collaborations and interesting projects.
             </p>
 
-            
-<div className="mt-8 space-y-6">
-  <div>
-    <p className="text-sm text-brand-white/50">Email</p>
-    <a
-      href="mailto:your-email@example.com"
-      className="text-brand-lilac hover:underline"
-    >
-      jnjuguna2150@gmail.com.
-    </a>
-  </div>
+            <div className="mt-8 space-y-6">
+              <div>
+                <p className="text-sm text-brand-white/50">Email</p>
+                <a
+                  href="mailto:jnjuguna2150@gmail.com"
+                  className="text-brand-lilac hover:underline"
+                >
+                  jnjuguna2150@gmail.com
+                </a>
+              </div>
 
-  <div>
-    <p className="text-sm text-brand-white/50">Phone</p>
-    <a
-      href="tel:+254700000000"
-      className="text-brand-lilac hover:underline"
-    >
-      +254 795 521 436
-    </a>
-  </div>
+              <div>
+                <p className="text-sm text-brand-white/50">Phone</p>
+                <a
+                  href="tel:+254795521436"
+                  className="text-brand-lilac hover:underline"
+                >
+                  +254 795 521 436
+                </a>
+              </div>
 
-  <div>
-    <p className="text-sm text-brand-white/50">Location</p>
-    <p className="text-brand-lilac">Kenya</p>
-  </div>
+              <div>
+                <p className="text-sm text-brand-white/50">Location</p>
+                <p className="text-brand-lilac">Kenya</p>
+              </div>
 
-  <div>
-    <p className="text-sm text-brand-white/50">GitHub</p>
-    <a
-      href="https://github.com/yourusername"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-brand-lilac hover:underline"
-    >
-      https://github.com/josephinenjuguna-ship-it/
-    </a>
-  </div>
+              <div>
+                <p className="text-sm text-brand-white/50">GitHub</p>
+                <a
+                  href="https://github.com/josephinenjuguna-ship-it/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-lilac hover:underline"
+                >
+                  GitHub Profile
+                </a>
+              </div>
 
-  <div>
-    <p className="text-sm text-brand-white/50">LinkedIn</p>
-    <a
-      href="https://www.linkedin.com/in/yourusername/"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-brand-lilac hover:underline"
-    >
-      https://www.linkedin.com/in/josephine-njuguna-96a1a2227/
-    </a>
-  </div>
-</div>
-
+              <div>
+                <p className="text-sm text-brand-white/50">LinkedIn</p>
+                <a
+                  href="https://www.linkedin.com/in/josephine-njuguna-96a1a2227/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-lilac hover:underline"
+                >
+                  LinkedIn Profile
+                </a>
+              </div>
+            </div>
           </div>
 
           <form
@@ -123,6 +150,7 @@ function Contact() {
                 value={formData.name}
                 onChange={handleChange}
                 required
+                maxLength={100}
                 className="w-full rounded-lg border border-white/10 bg-brand-black px-4 py-3 text-brand-white outline-none focus:border-brand-lilac"
                 placeholder="Enter your name"
               />
@@ -155,6 +183,7 @@ function Contact() {
                 value={formData.subject}
                 onChange={handleChange}
                 required
+                maxLength={150}
                 className="w-full rounded-lg border border-white/10 bg-brand-black px-4 py-3 text-brand-white outline-none focus:border-brand-lilac"
                 placeholder="What is this about?"
               />
@@ -170,6 +199,7 @@ function Contact() {
                 value={formData.message}
                 onChange={handleChange}
                 required
+                maxLength={5000}
                 rows="5"
                 className="w-full resize-none rounded-lg border border-white/10 bg-brand-black px-4 py-3 text-brand-white outline-none focus:border-brand-lilac"
                 placeholder="Write your message..."
@@ -177,7 +207,7 @@ function Contact() {
             </div>
 
             <Button type="submit">
-              Send Message
+              {isSubmitting ? "Sending..." : "Send Message"}
             </Button>
 
             {status && (

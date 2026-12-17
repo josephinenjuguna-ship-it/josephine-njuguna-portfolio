@@ -21,7 +21,20 @@ def submit_contact():
     email = data.get("email")
     subject = data.get("subject")
     message = data.get("message")
+    website = data.get("website", "")
 
+    if not isinstance(website, str):
+        return {
+            "status": "error",
+            "message": "Invalid form submission."
+        }, 400
+
+    if website.strip():
+        return {
+            "status": "error",
+            "message": "Invalid form submission."
+        }, 400
+    
     if not all(
         isinstance(value, str)
         for value in [name, email, subject, message]

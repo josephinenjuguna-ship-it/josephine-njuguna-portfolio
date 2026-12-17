@@ -8,6 +8,7 @@ function Contact() {
     email: "",
     subject: "",
     message: "",
+    website: "",
   });
 
   const [status, setStatus] = useState("");
@@ -53,6 +54,7 @@ function Contact() {
         email: "",
         subject: "",
         message: "",
+        website: "",
       });
     } catch (error) {
       setStatus(
@@ -139,6 +141,17 @@ function Contact() {
             onSubmit={handleSubmit}
             className="space-y-5 rounded-2xl border border-white/10 bg-brand-charcoal p-6 md:p-8"
           >
+            <input
+              type="text"
+              name="website"
+              value={formData.website}
+              onChange={handleChange}
+              tabIndex="-1"
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute left-[-9999px]"
+            />
+
             <div>
               <label className="mb-2 block text-sm text-brand-white">
                 Your Name

@@ -24,11 +24,18 @@ def create_app():
 
     mail.init_app(app)
 
+    allowed_origins = ["http://localhost:5173"]
+
+    frontend_url = os.getenv("FRONTEND_URL")
+
+    if frontend_url:
+        allowed_origins.append(frontend_url)
+
     CORS(
         app,
         resources={
             r"/api/*": {
-                "origins": ["http://localhost:5173"]
+                "origins": allowed_origins
             }
         }
     )

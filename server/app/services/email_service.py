@@ -1,24 +1,43 @@
+import requests
 from flask import current_app
-from flask_mail import Message
-
-from app.services.mail import mail
 
 
 def send_contact_email(name, email, subject, message):
-    email_message = Message(
-        subject=f"Portfolio Contact: {subject}",
-        recipients=[current_app.config["MAIL_USERNAME"]],
-        body=f"""
-You have received a new message through your portfolio.
+    api_key = current_app.config["BREVO_API_KEY"]
+    sender_email = current_app.config["BREVO_SENDER_EMAIL"]
+    recipient_email = current_app.config["MAIL_USERNAME"]
 
-Name: {name}
-Email: {email}
-Subject: {subject}
+    payload = {
+        "sender": {
+            "name": "Josephine Njuguna",
+            "email": sender_email
+        },
+        "to": [
+            {"email": recipient_email}
+        ],
+        "replyTo": {
+            "email": email,
+            "name": name
+        },
+        "subject": f"Portfolio Contact: {subject}",
+        "textContent": (
+            "You have received a new message through your portfolio.\n\n"
+            f"Name: {name}\n"
+            f"Email: {email}\n"
+            f"Subject: {subject}\n\n"
+            f"Message:\n{message}"
+        )
+    }
 
-Message:
-{message}
-        """,
-        reply_to=email
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json"
+        },
+        json=payload,
+        timeout=20
     )
 
-    mail.send(email_message)
+    response.raise_for_status()

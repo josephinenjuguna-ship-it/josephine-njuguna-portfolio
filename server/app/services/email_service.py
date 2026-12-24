@@ -40,4 +40,11 @@ def send_contact_email(name, email, subject, message):
         timeout=20
     )
 
+    if not response.ok:
+        current_app.logger.error(
+            "Brevo API error %s: %s",
+            response.status_code,
+            response.text
+        )
+
     response.raise_for_status()
